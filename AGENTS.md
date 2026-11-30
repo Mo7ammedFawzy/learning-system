@@ -36,6 +36,7 @@ Read `core/BOOTSTRAP.md` and follow it exactly. `<learning-home>` is this reposi
 | `state/JOBS.md` | Job postings mapped to the topics that close each gap. Reference only — it never reorders lessons |
 | `sources/` | Interview-prep PDFs the learner wants finished first |
 | `playground/` | Summary cards per lesson (tracked). `playground/README.md` names where exercise code goes and how to run it |
+| `playground/FRIENDS.md` | Questions to send to friends or ask them aloud, with keys. Grows at the end of every review |
 | `playground/dashboard.html` | Every topic, progress, study calendar, summaries and figures on one page. Its data comes from `node dashboard.mjs` (untracked `dashboard-data.js`) |
 | `adapters/` | Thin per-agent entry points — pointers only, never methodology |
 

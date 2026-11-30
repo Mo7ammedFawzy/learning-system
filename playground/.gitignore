@@ -8,6 +8,8 @@
 !figure.mjs
 # A sandbox holds node_modules, whose README.md files the rule above would otherwise re-include.
 /*-sandbox/
+# Questions to send to friends, added at the end of every review.
+!/FRIENDS.md
 # The review atlas and the figures it embeds.
 !/review-atlas.html
 !/atlas/*-figure.html

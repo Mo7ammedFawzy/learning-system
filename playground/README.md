@@ -3,7 +3,7 @@
 Scratch space for Learning Mode exercises. One directory per lesson, named by topic ID:
 `07-generics/` in the Java track, `R13-useeffect/` in the React track.
 
-Only `SUMMARY.md` cards, lesson figures and this file are committed — the `.gitignore` here ignores
+Only `SUMMARY.md` cards, lesson figures, `FRIENDS.md` and this file are committed — the `.gitignore` here ignores
 everything else, so scratch code can be deleted freely.
 
 Anything that is not a lesson (a comparison page, a diagram, a one-off experiment) goes in

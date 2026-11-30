@@ -115,7 +115,9 @@ lesson and not a quiz.
 - **Content.** Per topic, from its cheat sheet entry (for a completed topic, its
   `playground/<id>-*/SUMMARY.md`): mental model, trap, interview answer and the learner-language lines, about a
   third of a teach block, with a picture where the client can show one. One turn, nothing asked.
-  Close with one line suggesting `review` in `core/BOOTSTRAP.md` to move those rows.
+  Then the friend questions (**Friend questions** in `core/BOOTSTRAP.md`; they are for the learner's
+  friends, so "nothing asked" still holds). Close with one line suggesting `review` in
+  `core/BOOTSTRAP.md` to move those rows.
 - **The atlas.** `playground/review-atlas.html` holds one section per topic ever re-read, most
   overdue first: the mental model in view, then trap, interview answer and learner-language lines
   behind a reveal toggle, so the learner recalls before reading. At each re-read, add a section for
@@ -130,4 +132,4 @@ lesson and not a quiz.
   per day. `node review.mjs reread <id>...` from the learning home applies this; do not edit the rows
   by hand. It queues the topic for tomorrow's `review` question and rotates it out of the next
   `scratch review`. Prepend the date and the IDs to `Last review` in `state/PROGRESS.md`,
-  and commit `state/` as at close.
+  and commit `state/` and `playground/FRIENDS.md` as at close.

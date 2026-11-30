@@ -134,6 +134,30 @@ or scratched. Unlike `review`, it does not wait for a row to be due.
   for a pass, a partial or a miss, weak spots included. At the end set `Last review` in
   `state/PROGRESS.md` and commit `state/` as at close.
 
+**Friend questions.** Every review ends with questions the learner can send to friends or ask them
+aloud: asking a question and judging the answer is practice too.
+
+- **When.** At the end of `review`, `review weak`, `review` + a topic, `scratch review`,
+  `scratch review N`, and `quiz` when the learner says stop. Always after the last verdict, so no
+  key reveals an answer still to be tested. Not in a lesson or a new `scratch` batch.
+- **Which.** One per topic covered, six at most; `review weak` gives one per weak spot, same cap.
+  After a `review` or a `quiz`, reuse the question the learner just answered. After a re-read, build
+  one from the trap just re-read, never from the interview bank or `state/SOURCES.md`, so a later
+  quiz is not spoiled.
+- **Send.** First, one fenced `text` block with all the questions, numbered, no answers, ready to
+  paste into a chat. A question stands alone for someone who never saw these lessons: the topic in
+  two or three words, at most six lines of code on their own lines, and "why?". No topic IDs, rungs
+  or learner mistakes. Run the code, or trace it, before claiming what it does.
+- **Key.** Then, per question, one line each: **Listen for** (the weak answer that sounds right),
+  **Passes** (the correct answer with its reason), **If they get it** (one follow-up, with its
+  answer), **If they're stuck** (one hint that does not give the answer).
+- **Language.** The second teaching language `state/PROGRESS.md` names, under that file's line rules;
+  otherwise English.
+- **Saved.** Add each question with its key to `playground/FRIENDS.md` under its topic's heading,
+  newest first, and commit it with `state/`. If the same question is there already, leave the file
+  alone in a `review` or `quiz`, and write a different one after a re-read.
+- **No score.** They are not asked to the learner, and a friend's answer moves no row.
+
 **Project tasks.** `state/TASKS.md`, if it exists, lists changes to the learner's own projects,
 each needing some topics. A task is unlocked when every topic it needs is under Completed or
 Scratched. With no task ID, list the unlocked, unticked tasks — at most five, in file order — and
