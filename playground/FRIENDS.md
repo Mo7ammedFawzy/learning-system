@@ -6,7 +6,7 @@ every review by the **Friend questions** rules in `core/BOOTSTRAP.md`.
 ## 02b — StringBuilder
 
 ```text
-‫سؤال في الـ StringBuilder: الـ list فيها 100,000 عنصر. الكود ده سريع ولا بطيء؟ وليه؟‬
+StringBuilder: the list has 100,000 items. Is this code fast or slow? Why?
 
 StringBuilder sb = new StringBuilder();
 for (String x : list) {
@@ -33,7 +33,7 @@ for (String x : list) {
 ## 04a — Abstract class vs interface
 
 ```text
-‫سؤال في الـ interface: الكود ده هيعمل compile؟ وليه؟‬
+Interfaces: does this code compile? Why?
 
 interface Exporter {
     int count = 0;
@@ -60,7 +60,7 @@ interface Exporter {
 ## 04b — Composition over inheritance
 
 ```text
-‫سؤال في الـ inheritance: عملنا addAll لـ List.of("a", "b", "c") على set فاضية. الـ count هيبقى كام؟ وليه؟‬
+Inheritance: we call addAll(List.of("a", "b", "c")) on an empty set. What is count? Why?
 
 class CountingSet extends HashSet<String> {
     int count = 0;
@@ -88,7 +88,7 @@ class CountingSet extends HashSet<String> {
 ## 04c — Constructors
 
 ```text
-‫سؤال في الـ constructors: الكود ده هيعمل compile؟ وليه؟‬
+Constructors: does this code compile? Why?
 
 class Parent { Parent(String name) {} }
 class Child extends Parent { }
@@ -113,7 +113,7 @@ class Child extends Parent { }
 ## 09a — Comparable vs Comparator
 
 ```text
-‫سؤال في الـ TreeSet: الكود ده هيطبع إيه؟ وليه؟‬
+TreeSet: what does this code print? Why?
 
 Set<String> s = new TreeSet<>(Comparator.comparingInt(String::length));
 s.add("fig");
@@ -141,7 +141,7 @@ System.out.println(s);
 ## 45 — SQL window functions
 
 ```text
-‫سؤال في الـ SQL: المرتبات 9000 و 8000 و 8000 و 7000. عايزين كل اللي بياخدوا تاني أعلى مرتب. الـ query ده صح؟ وليه؟‬
+SQL: the salaries are 9000, 8000, 8000 and 7000. We want everyone on the second highest salary. Is this query correct? Why?
 
 SELECT name FROM (
     SELECT name, ROW_NUMBER() OVER (ORDER BY salary DESC) AS rn

@@ -151,8 +151,9 @@ aloud: asking a question and judging the answer is practice too.
 - **Key.** Then, per question, one line each: **Listen for** (the weak answer that sounds right),
   **Passes** (the correct answer with its reason), **If they get it** (one follow-up, with its
   answer), **If they're stuck** (one hint that does not give the answer).
-- **Language.** The second teaching language `state/PROGRESS.md` names, under that file's line rules;
-  otherwise English.
+- **Language.** The Send questions are English only, with no translation. The key, which stays with
+  the learner, uses the second teaching language `state/PROGRESS.md` names, under that file's line
+  rules; otherwise English.
 - **Saved.** Add each question with its key to `playground/FRIENDS.md` under its topic's heading,
   newest first, and commit it with `state/`. If the same question is there already, leave the file
   alone in a `review` or `quiz`, and write a different one after a re-read.
