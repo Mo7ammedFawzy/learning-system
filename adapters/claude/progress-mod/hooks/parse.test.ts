@@ -1,6 +1,6 @@
 import { expect, test } from 'claude-code/testing'
 
-import { focus, memory, opener, parse } from './register.tsx'
+import { focus, memory, opener, parse, shownLesson } from './register.tsx'
 
 const PROGRESS = `# Progress
 ## Current
@@ -66,7 +66,12 @@ test('parse: states, levels, next topic, spring split, untouched tracks hidden',
   expect(by.react?.gate).toEqual([])
   // the next scratch batch skips completed (01, 04) and scratched (23) rows
   expect(by.java?.scratch).toBe('10 Streams')
-  expect(by.spring?.scratch).toBe('24 Beans')
+  // /scratch walks the whole java file, so both halves name the same row
+  expect(by.spring?.scratch).toBe('10 Streams')
+  // a Spring row comes before a java section that follows it in the file (26 before 34)
+  const late = parse(PROGRESS.replace('| 23 | IoC', '| 10 | Streams | 2026-10-15 | — |\n| 23 | IoC'),
+    { java: JAVA.replace('## Lab', '## Track I — JVM\n| 34 | JVM memory | x |\n## Lab') })
+  expect(late.map(t => t.scratch)).toEqual(['24 Beans', '24 Beans'])
   expect(by.react?.scratch).toBe('R02 Props')
 })
 
@@ -84,6 +89,14 @@ test('memory: how much is still remembered, over the track\'s REVIEW.md rows', a
   // seen today: fully remembered
   expect(memory(review, 'node', '2026-11-13')).toBe(100)
   expect(memory(review, 'delivery', '2026-11-13')).toBe(undefined)
+})
+
+test('the band names only the active lesson', () => {
+  const t = { next: '10 Streams and lambdas', scratch: '21 Spring Data JPA' }
+  expect(shownLesson(t, 'scratch')?.text).toBe('21 Spring Data JPA')
+  expect(shownLesson(t, 'learn')?.text).toBe('10 Streams and lambdas')
+  // nothing left to scratch: fall back to the learn lesson
+  expect(shownLesson({ next: t.next }, 'scratch')?.text).toBe('10 Streams and lambdas')
 })
 
 test('the dashboard opens with the host default app', () => {

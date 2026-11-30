@@ -1,8 +1,8 @@
 import type { EngineInterface, Register } from 'claude-code'
 
-// The learning-progress band above the prompt, one row about the focus track only: its next topic
-// on the left; on the right its level, the gate topics to the next level, and a meter of its lessons
-// and scratches.
+// The learning-progress band above the prompt, one row about the focus track only: the active
+// lesson (scratch in a /scratch session, else the next /learn lesson) on the left; on the right
+// its level, the gate topics to the next level, and a meter of its lessons and scratches.
 // Everything is read from the repo this mod sits in (adapters/claude/progress-mod -> ../../..),
 // on every draw, so it is never out of date with state/PROGRESS.md.
 
@@ -11,6 +11,7 @@ type Section = { name: string; ids: string[] }
 // scr: on the Scratched list, even when a lesson part outranks it in `state` (10a shaky, 10 scratched)
 type Gate = { id: string; name: string; state: State; scr: boolean }
 type Track = { name: string; level?: string; next?: string; scratch?: string; last?: string; sections: Section[]; gate: Gate[] }
+type Mode = 'learn' | 'scratch'
 
 const COLOR: Record<State, string> = {
   solid: '#5fb36b', ok: '#d9b44a', shaky: '#e0674f', scr: '#7489e0', none: '#4a4a4a',
@@ -53,7 +54,7 @@ export function parse(progress: string, curricula: Record<string, string>): Trac
   const tracks: Track[] = []
   const names: Record<string, string> = {}
   for (const [name, text] of Object.entries(curricula)) {
-    const own: Section[] = [], spring: Section[] = []
+    const own: Section[] = [], spring: Section[] = [], rows: string[] = []
     let sec: Section | undefined
     for (const line of text.split(/\r?\n/)) {
       if (line.startsWith('## Track ')) {
@@ -64,10 +65,14 @@ export function parse(progress: string, curricula: Record<string, string>): Trac
       if (line.startsWith('## ')) { sec = undefined; continue }
       const row = line.match(/^\| ([A-Z]*\d{2})[a-z]? \| ([^|★☆]*)/)
       const id = row?.[1]
-      if (sec && id && !sec.ids.includes(id)) { sec.ids.push(id); names[id] = row?.[2]?.trim() ?? '' }
+      if (sec && id && !sec.ids.includes(id)) { sec.ids.push(id); rows.push(id); names[id] = row?.[2]?.trim() ?? '' }
     }
-    tracks.push({ name, sections: own.filter(s => s.ids.length), gate: [] })
-    if (spring.length) tracks.push({ name: 'spring', sections: spring, gate: [] })
+    // the next scratch lesson: the curriculum's first row under neither Completed nor Scratched.
+    // /scratch walks the whole file in row order, so java and spring share it
+    const scratchId = rows.find(i => !state[i])
+    const scratch = scratchId && `${scratchId} ${names[scratchId]}`.trim()
+    tracks.push({ name, scratch, sections: own.filter(s => s.ids.length), gate: [] })
+    if (spring.length) tracks.push({ name: 'spring', scratch, sections: spring, gate: [] })
   }
 
   for (const t of tracks) {
@@ -78,12 +83,6 @@ export function parse(progress: string, curricula: Record<string, string>): Trac
     const fromCurrent = current[t.name]?.split(' ')[0]
     const nextId = fromCurrent && ids.includes(fromCurrent) ? fromCurrent : ids.find(i => !RANK[state[i] ?? ''])
     t.next = nextId && `${nextId} ${names[nextId]}`.trim()
-    // the next scratch batch: rows under neither Completed nor Scratched, in row order, 6 at most
-    const batch = ids.filter(i => !state[i]).slice(0, 6)
-    const word = (i: string) => (names[i] ?? '').split(/[ :/(]/)[0]
-    // short, so the row stays one line: "47 PostgreSQL +5"
-    const a = batch[0]
-    t.scratch = a && `${a} ${word(a)}${batch.length > 1 ? ` +${batch.length - 1}` : ''}`
     t.last = ids.map(i => last[i] ?? '').sort().at(-1) || undefined
   }
   return tracks.filter(t => t.level || t.sections.some(s => s.ids.some(i => state[i])))
@@ -160,6 +159,12 @@ export function passes(g: Gate): boolean {
 export const focus = (tracks: Track[]) =>
   tracks.reduce<Track | undefined>((a, t) => (!a || (t.last ?? '') > (a.last ?? '') ? t : a), undefined)
 
+/** The one lesson the band names: the scratch lesson in a scratch session, else the next full lesson. */
+export const shownLesson = (t: Pick<Track, 'next' | 'scratch'>, mode: Mode) =>
+  mode === 'scratch' && t.scratch
+    ? { text: t.scratch, icon: '⚡ ', color: COLOR.scr }
+    : t.next ? { text: t.next, icon: '▶ ', color: ACCENT } : undefined
+
 /** How the host opens a file with its default app: the page lands in the default browser. */
 export function opener(file: string): string[] {
   if (/^[A-Za-z]:[\\/]/.test(file)) return ['explorer.exe', file.replace(/\//g, '\\')]
@@ -188,6 +193,13 @@ export const register: Register = on => {
   on('session.start', async ($, e, next) => { tick($); return next(e) })
   on('prompt.submit', async ($, e, next) => { tick($); return next(e) })
 
+  // ponytail: kept in memory, so a reloaded or resumed session shows the learn lesson until the next command
+  let mode: Mode = 'learn'
+  on('skill.prompt', async ($, e, next) => {
+    if (e.skill === 'learn' || e.skill === 'scratch') { mode = e.skill; $.ui.invalidate('ui.render') }
+    return next(e)
+  })
+
   // Only inside the learning repo; elsewhere it would be noise above every chat.
   on('ui.render', { component: 'AbovePrompt' }, async ($, e, next) => {
     const repo = await repoOf($)
@@ -204,16 +216,15 @@ export const register: Register = on => {
     const at = LEVELS.indexOf(f.level ?? '')
     // cumulative rounding, so done + scratched cells never overshoot the meter
     const doneW = Math.round(c.done * METER / c.n), scrW = Math.round((c.done + c.scr) * METER / c.n) - doneW
+    const lesson = shownLesson(f, mode)
 
-    // one row, split: the next topic pinned left, the focus track's status pinned right. The row is
+    // one row, split: the active lesson pinned left, the focus track's status pinned right. The row is
     // one cell tall and clips, so a narrow window drops whole words of the topic, never adds "…"
     return (
       <Box height={1} overflow="hidden" justifyContent="space-between" gap={3}>
         {/* truncate: the desktop band does not clip a wrapped second line, it shows half of it */}
         <Text wrap="truncate-end">
-          {f.next ?<Text><Text color={ACCENT}>▶ </Text><Text bold>{f.next}</Text></Text> : ''}
-          {/* the next scratch batch by its first ID only, to keep the row short */}
-          {f.scratch ? <Text color={COLOR.scr}>  ⚡{f.scratch.split(' ')[0]}</Text> : ''}
+          {lesson ? <Text><Text color={lesson.color}>{lesson.icon}</Text><Text bold>{lesson.text}</Text></Text> : ''}
         </Text>
         <Box flexShrink={0}>
           <Text>
