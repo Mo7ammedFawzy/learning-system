@@ -37,169 +37,10 @@ ol { padding-left:22px; }
 <body>
 <main>
 <h1>Review atlas</h1>
-<p class="meta">Read the mental model, say the trap and the interview answer out loud, then open the reveal. Order: most overdue first, as of 2026-11-24.</p>
+<p class="meta">Read the mental model, say the trap and the interview answer out loud, then open the reveal. Order: most overdue first, as of 2026-11-30.</p>
 <nav>
-  <a href="#t11">11</a><a href="#t17">17</a><a href="#t03a">03a</a><a href="#t04b">04b</a><a href="#t08a">08a</a><a href="#t09a">09a</a><a href="#t10a">10a</a><a href="#t02a">02a</a><a href="#t13">13</a><a href="#t15">15</a><a href="#t16">16</a><a href="#t44">44</a><a href="#t45">45</a><a href="#t01">01</a><a href="#t04c">04c</a><a href="#t10">10</a><a href="#t12">12</a><a href="#t14">14</a><a href="#t07">07</a><a href="#t02b">02b</a><a href="#t04a">04a</a><a href="#t05a">05a</a><a href="#t05b">05b</a><a href="#t06a">06a</a><a href="#t08b">08b</a>
+  <a href="#t05a">05a</a><a href="#t05b">05b</a><a href="#t06a">06a</a><a href="#t08b">08b</a><a href="#t01">01</a><a href="#t10">10</a><a href="#t12">12</a><a href="#t14">14</a><a href="#t07">07</a><a href="#t11">11</a><a href="#t17">17</a><a href="#t10a">10a</a><a href="#t02a">02a</a><a href="#t13">13</a><a href="#t15">15</a><a href="#t16">16</a><a href="#t44">44</a><a href="#t08a">08a</a><a href="#t04b">04b</a><a href="#t04c">04c</a><a href="#t09a">09a</a><a href="#t02b">02b</a><a href="#t04a">04a</a><a href="#t45">45</a><a href="#t03a">03a</a>
 </nav>
-
-
-
-
-
-
-
-
-
-
-
-
-
-<section id="t45">
-<h2>45 — Advanced SQL: window functions</h2>
-<p class="meta">Due 2026-11-17 · rung 7 · scratched</p>
-<p class="model">A window function computes a value per row from related rows without collapsing them; the ranking functions differ only on ties.</p>
-<iframe loading="lazy" src="atlas/45-figure.html" title="45 figure"></iframe>
-<a class="open" href="atlas/45-figure.html">Open figure full size</a>
-<details><summary>Reveal trap and answer</summary>
-<p class="sub">Trap</p>
-<pre>-- salaries 100, 100, 90 — "2nd highest"
-ROW_NUMBER() = 2   -- ❌ the second 100
-RANK() = 2         -- ❌ nothing (1, 1, 3)
-DENSE_RANK() = 2   -- ✅ 90</pre>
-<p class="sub">Interview</p>
-<ol><li><code>GROUP BY</code> collapses rows; <code>OVER()</code> keeps every row.</li><li><code>ROW_NUMBER</code> unique, <code>RANK</code> gaps after ties, <code>DENSE_RANK</code> no gaps.</li><li>Delete duplicates: <code>ROW_NUMBER() OVER (PARTITION BY key ORDER BY Id)</code>, delete where <code>rn &gt; 1</code>.</li></ol>
-<p class="sub">بالمصري</p>
-<p class="ar">الـ RANK بيسيب فجوة بعد التعادل، والـ DENSE_RANK مابيسيبش.</p>
-<p class="ar">لو عايز تاني أعلى salary استخدم الـ DENSE_RANK.</p>
-</details>
-</section>
-
-<section id="t03a">
-<h2>03a — equals and hashCode</h2>
-<p class="meta">Due 2026-11-18 · rung 7 · completed, shaky</p>
-<p class="model">A <code>HashMap</code> never searches: <code>hashCode</code> picks the bucket, <code>equals</code> picks the entry inside it.</p>
-<iframe loading="lazy" src="atlas/03a-figure.html" title="03a figure"></iframe>
-<a class="open" href="atlas/03a-figure.html">Open figure full size</a>
-<details><summary>Reveal trap and answer</summary>
-<p class="sub">Trap</p>
-<pre>set.add(new Sku("A-1")); set.add(new Sku("A-1"));  // ❌ size 2 — equals without hashCode
-@Override public int hashCode() { return code.hashCode(); }  // ✅ same fields as equals</pre>
-<p class="sub">Interview</p>
-<ol><li>Equal objects ⇒ equal hash codes; equal hashes do not imply equal objects.</li><li>Override both or neither: <code>equals</code> alone gives duplicates and <code>null</code> from <code>get</code>.</li><li>A key's hash must not change while it is in the map — the entry is never re-filed.</li></ol>
-<p class="sub">بالمصري</p>
-<p class="ar">الـ hashCode بيختار الـ bucket، والـ equals بيختار العنصر جواه.</p>
-<p class="ar">لو الـ hashCode غلط، الـ equals مش هيتنادى أصلاً.</p>
-</details>
-</section>
-
-<section id="t04b">
-<h2>04b — Composition over inheritance</h2>
-<p class="meta">Due 2026-11-18 · rung 7 · completed, shaky</p>
-<p class="model">Inheritance ties you to how the parent is implemented; composition ties you only to what it promises.</p>
-<iframe loading="lazy" src="atlas/04b-figure.html" title="04b figure"></iframe>
-<a class="open" href="atlas/04b-figure.html">Open figure full size</a>
-<details><summary>Reveal trap and answer</summary>
-<p class="sub">Trap</p>
-<pre>public final List&lt;Item&gt; items = new ArrayList&lt;&gt;();   // ❌ final freezes the reference, not the list
-private final List&lt;Item&gt; items = new ArrayList&lt;&gt;();  // ✅ getter returns List.copyOf(items)</pre>
-<p class="sub">Interview</p>
-<ol><li><code>extends</code> only when is-a holds and the parent is designed for extension (or you own it).</li><li>Otherwise wrap: a private field plus forwarding methods.</li><li>Composition: the part never leaks, so it dies with the whole.</li></ol>
-<p class="sub">بالمصري</p>
-<p class="ar">الـ is-a لوحدها مش كفاية، لازم الأب يكون معمول للـ extension.</p>
-<p class="ar">الـ final مابيقفلش الـ list، بيقفل الـ reference بس.</p>
-</details>
-</section>
-
-<section id="t04c">
-<h2>04c — Constructors</h2>
-<p class="meta">Due 2026-11-18 · rung 7 · completed, shaky</p>
-<p class="model">A constructor is not a method: it initialises an object <code>new</code> already allocated, its first line is always <code>super(...)</code>, and it is never inherited.</p>
-<iframe loading="lazy" src="atlas/04c-figure.html" title="04c figure"></iframe>
-<a class="open" href="atlas/04c-figure.html">Open figure full size</a>
-<details><summary>Reveal trap and answer</summary>
-<p class="sub">Trap</p>
-<pre>class Parent { Parent(String n) {} }
-class Child extends Parent { }                          // ❌ javac inserts super(); Parent() doesn't exist
-class Child extends Parent { Child() { super("x"); } }  // ✅</pre>
-<p class="sub">Interview</p>
-<ol><li>Not inherited — an inherited parent constructor would leave the child's own fields uninitialised.</li><li>Every constructor starts with <code>super(...)</code>, implicitly <code>super()</code>.</li><li>No <code>final</code>/<code>static</code>/<code>abstract</code>: never inherited, needs <code>this</code>, must have a body.</li><li>It returns nothing — <code>new</code> returns the reference.</li></ol>
-<p class="sub">بالمصري</p>
-<p class="ar">الـ constructor مش method، ومابيتورثش.</p>
-<p class="ar">أول سطر فيه دايماً super، ولو انت ماكتبتهاش الـ compiler بيكتبها.</p>
-</details>
-</section>
-
-<section id="t08a">
-<h2>08a — List and Set</h2>
-<p class="meta">Due 2026-11-18 · rung 7 · completed, shaky</p>
-<p class="model">The interface is the promise, the backing structure is the price.</p>
-<iframe loading="lazy" src="atlas/08a-figure.html" title="08a figure"></iframe>
-<a class="open" href="atlas/08a-figure.html">Open figure full size</a>
-<details><summary>Reveal trap and answer</summary>
-<p class="sub">Trap</p>
-<pre>for (int i = 0; i &lt; list.size(); i++) total += list.get(i);  // ❌ LinkedList: O(n²)
-for (int x : list) total += x;                                // ✅ iterator: O(n)</pre>
-<p class="sub">Interview</p>
-<ol><li><code>ArrayList</code> is the default: O(1) index, amortised O(1) append.</li><li><code>LinkedList</code> is O(1) only at the ends or at an iterator; the middle is an O(n) walk.</li><li><code>LinkedHashSet</code>: "Linked" buys insertion order, not a different cost.</li></ol>
-<p class="sub">بالمصري</p>
-<p class="ar">الـ get على الـ LinkedList بيمشي من الأول كل مرة.</p>
-<p class="ar">استخدم الـ for-each، الـ iterator فاكر هو واقف فين.</p>
-</details>
-</section>
-
-<section id="t09a">
-<h2>09a — Comparable vs Comparator</h2>
-<p class="meta">Due 2026-11-18 · rung 7 · completed, shaky</p>
-<p class="model"><code>Comparable</code> is one natural order inside the class; <code>Comparator</code> is any number of orders outside it.</p>
-<iframe loading="lazy" src="09a-comparable-comparator/figure.html" title="09a figure"></iframe>
-<a class="open" href="09a-comparable-comparator/figure.html">Open figure full size</a>
-<details><summary>Reveal trap and answer</summary>
-<p class="sub">Trap</p>
-<pre>new TreeSet&lt;&gt;(comparingInt(String::length))                 // ❌ "pea" dropped — same length as "fig"
-comparingInt(String::length).thenComparing(naturalOrder())  // ✅ zero only when truly equal</pre>
-<p class="sub">Interview</p>
-<ol><li><code>Comparable</code>: one natural order, <code>compareTo(other)</code>, one argument because <code>this</code> is the other side.</li><li><code>Comparator</code>: separate object, <code>compare(a, b)</code>, many orders, works on classes you don't own.</li><li>In <code>TreeSet</code>/<code>TreeMap</code> the comparison, not <code>equals</code>, decides a duplicate.</li></ol>
-<p class="sub">بالمصري</p>
-<p class="ar">الـ Comparable جوه الـ class، ترتيب واحد بس.</p>
-<p class="ar">الـ TreeSet لو الـ compare رجّع صفر بيعتبره نفس العنصر ويرميه.</p>
-</details>
-</section>
-
-<section id="t02b">
-<h2>02b — <code>StringBuilder</code> and loop concatenation</h2>
-<p class="meta">Due 2026-11-18 · rung 7 · completed, ok</p>
-<p class="model"><code>+</code> already compiles to one builder per expression — in a loop that is one per iteration, each copying everything so far.</p>
-<iframe loading="lazy" src="atlas/02b-figure.html" title="02b figure"></iframe>
-<a class="open" href="atlas/02b-figure.html">Open figure full size</a>
-<details><summary>Reveal trap and answer</summary>
-<p class="sub">Trap</p>
-<pre>for (...) sb = new StringBuilder(sb).append(x);                 // ❌ still O(n²): copy in the constructor
-StringBuilder sb = new StringBuilder(); for (...) sb.append(x);  // ✅ hoisted</pre>
-<p class="sub">Interview</p>
-<ol><li>One expression, one builder.</li><li>A loop: n builders, each copying the accumulator — O(n²).</li><li>Hoist the builder (amortised O(1) append), or <code>String.join</code> / <code>Collectors.joining</code>.</li></ol>
-<p class="sub">بالمصري</p>
-<p class="ar">الـ += جوه loop بينسخ كل اللي اتجمع قبل كده في كل لفّة.</p>
-<p class="ar">الحل: StringBuilder واحد برّه الـ loop.</p>
-</details>
-</section>
-
-<section id="t04a">
-<h2>04a — Abstract class vs interface</h2>
-<p class="meta">Due 2026-11-18 · rung 7 · completed, ok</p>
-<p class="model">An interface is a type a class takes on many times; an abstract class is a partial implementation with state, and a class gets one.</p>
-<iframe loading="lazy" src="atlas/04a-figure.html" title="04a figure"></iframe>
-<a class="open" href="atlas/04a-figure.html">Open figure full size</a>
-<details><summary>Reveal trap and answer</summary>
-<p class="sub">Trap</p>
-<pre>interface Exporter { int count = 0; default void run() { count++; } }  // ❌ static final, can't assign
-interface Exporter { void bump(); default void run() { bump(); } }     // ✅ hook; each class owns a field</pre>
-<p class="sub">Interview</p>
-<ol><li>Shared state or a constructor, no other superclass → abstract class.</li><li>A capability for unrelated classes → interface.</li><li>Both → interface for the type, default method reaches state through an abstract accessor.</li></ol>
-<p class="sub">بالمصري</p>
-<p class="ar">الـ interface مفيهوش state، أي field فيه بيبقى constant.</p>
-<p class="ar">الـ private method في الـ interface محدش يناديها غير الـ interface نفسه.</p>
-</details>
-</section>
 
 <section id="t05a">
 <h2>05a — Overriding vs overloading, static hiding</h2>
@@ -404,9 +245,6 @@ WHERE created_at &gt;= '2026-01-01' AND created_at &lt; '2027-01-01'   -- ✅ ra
 </details>
 </section>
 
-
-
-
 <section id="t10a">
 <h2>10a — Lambdas, functional interfaces, method references</h2>
 <p class="meta">Due 2026-11-25 · rung 7 · completed, shaky</p>
@@ -514,6 +352,153 @@ TRUNCATE TABLE Customers;                     -- ❌ refused when a FOREIGN KEY 
 <p class="sub">بالمصري</p>
 <p class="ar">الـ TRUNCATE بيرجّع الـ IDENTITY للأول.</p>
 <p class="ar">في الـ SQL Server، الـ TRUNCATE جوه transaction ينفع يتعمله rollback.</p>
+</details>
+</section>
+
+<section id="t08a">
+<h2>08a — List and Set</h2>
+<p class="meta">Due 2026-11-30 · rung 1 · completed, shaky</p>
+<p class="model">The interface is the promise, the backing structure is the price.</p>
+<iframe loading="lazy" src="atlas/08a-figure.html" title="08a figure"></iframe>
+<a class="open" href="atlas/08a-figure.html">Open figure full size</a>
+<details><summary>Reveal trap and answer</summary>
+<p class="sub">Trap</p>
+<pre>for (int i = 0; i &lt; list.size(); i++) total += list.get(i);  // ❌ LinkedList: O(n²)
+for (int x : list) total += x;                                // ✅ iterator: O(n)</pre>
+<p class="sub">Interview</p>
+<ol><li><code>ArrayList</code> is the default: O(1) index, amortised O(1) append.</li><li><code>LinkedList</code> is O(1) only at the ends or at an iterator; the middle is an O(n) walk.</li><li><code>LinkedHashSet</code>: "Linked" buys insertion order, not a different cost.</li></ol>
+<p class="sub">بالمصري</p>
+<p class="ar">الـ get على الـ LinkedList بيمشي من الأول كل مرة.</p>
+<p class="ar">استخدم الـ for-each، الـ iterator فاكر هو واقف فين.</p>
+</details>
+</section>
+
+<section id="t04b">
+<h2>04b — Composition over inheritance</h2>
+<p class="meta">Due 2026-12-01 · rung 7 · completed, shaky</p>
+<p class="model">Inheritance ties you to how the parent is implemented; composition ties you only to what it promises.</p>
+<iframe loading="lazy" src="atlas/04b-figure.html" title="04b figure"></iframe>
+<a class="open" href="atlas/04b-figure.html">Open figure full size</a>
+<details><summary>Reveal trap and answer</summary>
+<p class="sub">Trap</p>
+<pre>public final List&lt;Item&gt; items = new ArrayList&lt;&gt;();   // ❌ final freezes the reference, not the list
+private final List&lt;Item&gt; items = new ArrayList&lt;&gt;();  // ✅ getter returns List.copyOf(items)</pre>
+<p class="sub">Interview</p>
+<ol><li><code>extends</code> only when is-a holds and the parent is designed for extension (or you own it).</li><li>Otherwise wrap: a private field plus forwarding methods.</li><li>Composition: the part never leaks, so it dies with the whole.</li></ol>
+<p class="sub">بالمصري</p>
+<p class="ar">الـ is-a لوحدها مش كفاية، لازم الأب يكون معمول للـ extension.</p>
+<p class="ar">الـ final مابيقفلش الـ list، بيقفل الـ reference بس.</p>
+</details>
+</section>
+
+<section id="t04c">
+<h2>04c — Constructors</h2>
+<p class="meta">Due 2026-12-01 · rung 7 · completed, shaky</p>
+<p class="model">A constructor is not a method: it initialises an object <code>new</code> already allocated, its first line is always <code>super(...)</code>, and it is never inherited.</p>
+<iframe loading="lazy" src="atlas/04c-figure.html" title="04c figure"></iframe>
+<a class="open" href="atlas/04c-figure.html">Open figure full size</a>
+<details><summary>Reveal trap and answer</summary>
+<p class="sub">Trap</p>
+<pre>class Parent { Parent(String n) {} }
+class Child extends Parent { }                          // ❌ javac inserts super(); Parent() doesn't exist
+class Child extends Parent { Child() { super("x"); } }  // ✅</pre>
+<p class="sub">Interview</p>
+<ol><li>Not inherited — an inherited parent constructor would leave the child's own fields uninitialised.</li><li>Every constructor starts with <code>super(...)</code>, implicitly <code>super()</code>.</li><li>No <code>final</code>/<code>static</code>/<code>abstract</code>: never inherited, needs <code>this</code>, must have a body.</li><li>It returns nothing — <code>new</code> returns the reference.</li></ol>
+<p class="sub">بالمصري</p>
+<p class="ar">الـ constructor مش method، ومابيتورثش.</p>
+<p class="ar">أول سطر فيه دايماً super، ولو انت ماكتبتهاش الـ compiler بيكتبها.</p>
+</details>
+</section>
+
+<section id="t09a">
+<h2>09a — Comparable vs Comparator</h2>
+<p class="meta">Due 2026-12-01 · rung 7 · completed, shaky</p>
+<p class="model"><code>Comparable</code> is one natural order inside the class; <code>Comparator</code> is any number of orders outside it.</p>
+<iframe loading="lazy" src="09a-comparable-comparator/figure.html" title="09a figure"></iframe>
+<a class="open" href="09a-comparable-comparator/figure.html">Open figure full size</a>
+<details><summary>Reveal trap and answer</summary>
+<p class="sub">Trap</p>
+<pre>new TreeSet&lt;&gt;(comparingInt(String::length))                 // ❌ "pea" dropped — same length as "fig"
+comparingInt(String::length).thenComparing(naturalOrder())  // ✅ zero only when truly equal</pre>
+<p class="sub">Interview</p>
+<ol><li><code>Comparable</code>: one natural order, <code>compareTo(other)</code>, one argument because <code>this</code> is the other side.</li><li><code>Comparator</code>: separate object, <code>compare(a, b)</code>, many orders, works on classes you don't own.</li><li>In <code>TreeSet</code>/<code>TreeMap</code> the comparison, not <code>equals</code>, decides a duplicate.</li></ol>
+<p class="sub">بالمصري</p>
+<p class="ar">الـ Comparable جوه الـ class، ترتيب واحد بس.</p>
+<p class="ar">الـ TreeSet لو الـ compare رجّع صفر بيعتبره نفس العنصر ويرميه.</p>
+</details>
+</section>
+
+<section id="t02b">
+<h2>02b — <code>StringBuilder</code> and loop concatenation</h2>
+<p class="meta">Due 2026-12-01 · rung 7 · completed, ok</p>
+<p class="model"><code>+</code> already compiles to one builder per expression — in a loop that is one per iteration, each copying everything so far.</p>
+<iframe loading="lazy" src="atlas/02b-figure.html" title="02b figure"></iframe>
+<a class="open" href="atlas/02b-figure.html">Open figure full size</a>
+<details><summary>Reveal trap and answer</summary>
+<p class="sub">Trap</p>
+<pre>for (...) sb = new StringBuilder(sb).append(x);                 // ❌ still O(n²): copy in the constructor
+StringBuilder sb = new StringBuilder(); for (...) sb.append(x);  // ✅ hoisted</pre>
+<p class="sub">Interview</p>
+<ol><li>One expression, one builder.</li><li>A loop: n builders, each copying the accumulator — O(n²).</li><li>Hoist the builder (amortised O(1) append), or <code>String.join</code> / <code>Collectors.joining</code>.</li></ol>
+<p class="sub">بالمصري</p>
+<p class="ar">الـ += جوه loop بينسخ كل اللي اتجمع قبل كده في كل لفّة.</p>
+<p class="ar">الحل: StringBuilder واحد برّه الـ loop.</p>
+</details>
+</section>
+
+<section id="t04a">
+<h2>04a — Abstract class vs interface</h2>
+<p class="meta">Due 2026-12-01 · rung 7 · completed, ok</p>
+<p class="model">An interface is a type a class takes on many times; an abstract class is a partial implementation with state, and a class gets one.</p>
+<iframe loading="lazy" src="atlas/04a-figure.html" title="04a figure"></iframe>
+<a class="open" href="atlas/04a-figure.html">Open figure full size</a>
+<details><summary>Reveal trap and answer</summary>
+<p class="sub">Trap</p>
+<pre>interface Exporter { int count = 0; default void run() { count++; } }  // ❌ static final, can't assign
+interface Exporter { void bump(); default void run() { bump(); } }     // ✅ hook; each class owns a field</pre>
+<p class="sub">Interview</p>
+<ol><li>Shared state or a constructor, no other superclass → abstract class.</li><li>A capability for unrelated classes → interface.</li><li>Both → interface for the type, default method reaches state through an abstract accessor.</li></ol>
+<p class="sub">بالمصري</p>
+<p class="ar">الـ interface مفيهوش state، أي field فيه بيبقى constant.</p>
+<p class="ar">الـ private method في الـ interface محدش يناديها غير الـ interface نفسه.</p>
+</details>
+</section>
+
+<section id="t45">
+<h2>45 — Advanced SQL: window functions</h2>
+<p class="meta">Due 2026-12-01 · rung 7 · scratched</p>
+<p class="model">A window function computes a value per row from related rows without collapsing them; the ranking functions differ only on ties.</p>
+<iframe loading="lazy" src="atlas/45-figure.html" title="45 figure"></iframe>
+<a class="open" href="atlas/45-figure.html">Open figure full size</a>
+<details><summary>Reveal trap and answer</summary>
+<p class="sub">Trap</p>
+<pre>-- salaries 100, 100, 90 — "2nd highest"
+ROW_NUMBER() = 2   -- ❌ the second 100
+RANK() = 2         -- ❌ nothing (1, 1, 3)
+DENSE_RANK() = 2   -- ✅ 90</pre>
+<p class="sub">Interview</p>
+<ol><li><code>GROUP BY</code> collapses rows; <code>OVER()</code> keeps every row.</li><li><code>ROW_NUMBER</code> unique, <code>RANK</code> gaps after ties, <code>DENSE_RANK</code> no gaps.</li><li>Delete duplicates: <code>ROW_NUMBER() OVER (PARTITION BY key ORDER BY Id)</code>, delete where <code>rn &gt; 1</code>.</li></ol>
+<p class="sub">بالمصري</p>
+<p class="ar">الـ RANK بيسيب فجوة بعد التعادل، والـ DENSE_RANK مابيسيبش.</p>
+<p class="ar">لو عايز تاني أعلى salary استخدم الـ DENSE_RANK.</p>
+</details>
+</section>
+
+<section id="t03a">
+<h2>03a — equals and hashCode</h2>
+<p class="meta">Due 2026-12-02 · rung 3 · completed, shaky</p>
+<p class="model">A <code>HashMap</code> never searches: <code>hashCode</code> picks the bucket, <code>equals</code> picks the entry inside it.</p>
+<iframe loading="lazy" src="atlas/03a-figure.html" title="03a figure"></iframe>
+<a class="open" href="atlas/03a-figure.html">Open figure full size</a>
+<details><summary>Reveal trap and answer</summary>
+<p class="sub">Trap</p>
+<pre>set.add(new Sku("A-1")); set.add(new Sku("A-1"));  // ❌ size 2 — equals without hashCode
+@Override public int hashCode() { return code.hashCode(); }  // ✅ same fields as equals</pre>
+<p class="sub">Interview</p>
+<ol><li>Equal objects ⇒ equal hash codes; equal hashes do not imply equal objects.</li><li>Override both or neither: <code>equals</code> alone gives duplicates and <code>null</code> from <code>get</code>.</li><li>A key's hash must not change while it is in the map — the entry is never re-filed.</li></ol>
+<p class="sub">بالمصري</p>
+<p class="ar">الـ hashCode بيختار الـ bucket، والـ equals بيختار العنصر جواه.</p>
+<p class="ar">لو الـ hashCode غلط، الـ equals مش هيتنادى أصلاً.</p>
 </details>
 </section>
 </main>

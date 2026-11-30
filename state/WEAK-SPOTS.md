@@ -300,3 +300,5 @@ Each lesson's warm-up re-tests one entry; two holds in a row closes it.
 - Closed on 2026-09-06: pass-by-value vs pass-by-reference; copy vs live view (the two axes now
   drive the choice); `Integer` cache; unboxing NPE and `getOrDefault`; rebinding a parameter.
 
+
+- **`List.remove(1)` removes the value 1** (08a, 2026-11-29). `remove(int)` wins overload resolution without boxing, so an `int` argument is an index; `remove(Object)` needs `Integer.valueOf(1)`. Re-test: two `remove` calls on a `List<Integer>`, one `int` and one `Integer`. Held: 0/2
