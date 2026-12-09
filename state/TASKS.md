@@ -12,7 +12,7 @@ postings each task answers.
 |---|---|---|
 | **Library Management System** | `C:/Projects/personal/library-management-system` | **Main target.** Spring Boot API + Vue admin today (SQL Server, JWT). Gets Docker, PostgreSQL, tests, CI, the React rewrite and the cloud deploy |
 | eCommerce | `C:/Projects/personal/eCommerce/backend/node` | Practice for the node track: Express 5 + TypeScript + Mongoose + JWT |
-| Expense Splitter | `C:/Projects/personal/practice/ExpenseSplitter` | Capstone over the finished and scratched java topics (JPA, Flyway, streams, transactions, N+1, tests). SQL Server and PostgreSQL profiles. github.com/Mo7ammedFawzy/expense-splitter. Phase 1 started 2026-12-09: skeleton pushed; next the profile split and `V1__init.sql` |
+| Expense Splitter | `C:/Projects/personal/practice/ExpenseSplitter` | Capstone over the finished and scratched java topics (JPA, Flyway, streams, transactions, N+1, tests). SQL Server and PostgreSQL profiles. github.com/Mo7ammedFawzy/expense-splitter. Built level by level, one task each (X01–X09 below), the learner writing every line |
 | Portfolio | `C:/Projects/personal/portfolio` | Vue + Vite on Vercel. First, smallest CI and tests; shows the new skills last |
 
 ---
@@ -36,6 +36,24 @@ postings each task answers.
 | L13 | Deploy to AWS | D09 | API on EC2, PostgreSQL on RDS, frontend on S3 + CloudFront; live URL in the README; note what it costs | Deployed to AWS (EC2, RDS, S3) | [ ] |
 | L14 | ☆ Run the stack on `kind` | D10 | Deployments, Services, a ConfigMap and a Secret; the app works through a port-forward | Kubernetes basics | [ ] |
 | L15 | ☆ Keycloak login | 49 | Keycloak in compose; the API is an OAuth2 resource server; roles from Keycloak map to authorities | OAuth2 / Keycloak | [ ] |
+
+## Expense Splitter — practice capstone
+
+One feature per level, switched on only when its topics are done. The three shared settings
+(`ddl-auto=validate`, `open-in-view=false`, `spring.flyway.locations`) stay commented out until
+their level. Each level also touches a shaky topic from `state/PROGRESS.md` on purpose.
+
+| ID | Task | Needs | Done when | CV line | Done |
+|---|---|---|---|---|---|
+| X01 | Connect and start | — | The app starts on SQL Server, Hikari and Tomcat up; the password comes from `DB_PASSWORD` in the run configuration, never the repo | — | [x] 2026-12-09 |
+| X02 | First entity and REST endpoint | 30, 31 | `ExpenseGroup` entity + `JpaRepository` + controller with constructor injection; `POST /groups` and `GET /groups/{id}` take and return records, never the entity; `ddl-auto=update` for now; the row shows in SSMS | — | [ ] |
+| X03 | Members and the entity `equals` trap | 18, 03a | `Member` with a lazy `@ManyToOne` to the group, unique name per group; `equals`/`hashCode` written by hand and safe for an entity whose id is null before persist | — | [ ] |
+| X04 | Flyway owns the schema | 48 | Tables dropped and rebuilt from `db/migration/sqlserver/V1__init.sql`; `ddl-auto=validate` switched on; the app starts against a fresh database | Schema migrations with Flyway | [ ] |
+| X05 | Expenses and balances | 10, 09a, 21 | `Expense` + shares saved in one `@Transactional` service method; balances from `groupingBy` over `BigDecimal`; "who pays whom" sorted with a `Comparator` chain | — | [ ] |
+| X06 | Error contract and validation | 32, 12 | `@ControllerAdvice` turns not-found into 404 and bad input into 400 with one JSON shape; `@Valid` on request records; no stack trace in any response | — | [ ] |
+| X07 | Find and fix the N+1 | 19, 22 | `open-in-view=false` switched on; `GET /groups/{id}` with members and expenses shows N+1 in the SQL log, then one query after a fetch join or entity graph | Diagnosed and fixed N+1 queries in JPA | [ ] |
+| X08 | Tests on the balance logic | 15 | JUnit 5 unit tests on balances (even split, rounding, one payer) and one `@DataJpaTest`; `mvnw test` green | — | [ ] |
+| X09 | Two databases | 26, 47 | `sqlserver` and `postgres` profiles; `spring.flyway.locations=classpath:db/migration/{vendor}` switched on; a `postgresql/V1__init.sql`; the app and tests pass on both | Databases: SQL Server, PostgreSQL | [ ] |
 
 ## eCommerce — Node API
 
