@@ -161,8 +161,15 @@ aloud: asking a question and judging the answer is practice too.
 
 **Project tasks.** `state/TASKS.md`, if it exists, lists changes to the learner's own projects,
 each needing some topics. A task is unlocked when every topic it needs is under Completed or
-Scratched. With no task ID, list the unlocked, unticked tasks — at most five, in file order — and
-let the learner pick. Then:
+Scratched. With no task ID, list the unlocked, unticked tasks — at most five, in file order — then,
+for each project, its first locked unticked task with the topics it still needs, and let the
+learner pick.
+
+**A locked task offers its prerequisites first.** When the learner picks a locked task, name the
+topics it still needs and offer `scratch` on them, or a full lesson. Once they are recorded, return
+to the task. Start a locked task's code only if the learner insists, and say which topics it skips.
+
+Then:
 
 - The learner writes the code; you coach. Restate the task's *Done when*, help plan it, answer
   questions, review what they wrote against the topic's lesson, and point at the gap rather than
