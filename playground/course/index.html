@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Step-through Lessons</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Inter:wght@400;600&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --paper: #f4ebe0; --card: #f9f2e8; --line: #ddd3c5; --edge: #46413b;
+    --ink: #1d1b18; --muted: #6f6961; --green: #cfe3b2; --violet: #e7ddf5;
+    --orange: #fcdcbd; --rust: #d0683a; --shadow: 1.5px 2.5px 0 var(--edge);
+    --mono: 'JetBrains Mono', monospace; --font: Inter, system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 15px/1.55 var(--font); }
+  .ar { direction: rtl; margin: 0 0 12px; padding: 8px 14px; background: var(--card);
+        border: 1px solid var(--line); border-radius: 10px; color: var(--muted); }
+  main { max-width: 1180px; margin: 0 auto; padding: 16px; display: grid; gap: 16px;
+         grid-template-columns: 1fr 340px; }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+  .panel { background: var(--card); border: 1.5px solid var(--edge); border-radius: 14px;
+           box-shadow: var(--shadow); padding: 16px; }
+  h1 { font: 700 22px var(--mono); margin: 0 0 4px; }
+  .sub { color: var(--muted); margin: 0 0 12px; font-family: var(--mono); font-size: 13px; }
+  svg { width: 100%; height: auto; display: block; }
+  .stage { background-image: radial-gradient(var(--line) 1px, transparent 1px);
+           background-size: 18px 18px; border-radius: 10px; border: 1px solid var(--line); }
+  pre { font: 13px/1.7 var(--mono); background: #fff8; border: 1px solid var(--line);
+        border-radius: 8px; padding: 8px 0; margin: 12px 0 0; }
+  pre span { display: block; padding: 0 12px; transition: background .3s; }
+  pre span.on { background: var(--orange); }
+  .step { font: 700 12px var(--mono); color: var(--muted); }
+  h2 { font-size: 19px; margin: 6px 0 8px; }
+  .nav { display: flex; gap: 8px; margin-top: 14px; }
+  button { font: 600 14px var(--font); padding: 8px 14px; border-radius: 10px; cursor: pointer;
+           border: 1.5px solid var(--edge); background: var(--card); box-shadow: var(--shadow); }
+  button.go { background: var(--green); flex: 1; }
+  button:active { transform: translate(1px, 2px); box-shadow: none; }
+  button:disabled { opacity: .4; cursor: default; }
+  .dots { display: flex; gap: 6px; margin-top: 14px; }
+  .dots i { width: 26px; height: 26px; border-radius: 50%; border: 1.5px solid var(--edge);
+            display: grid; place-items: center; font: 11px var(--mono); font-style: normal; cursor: pointer; }
+  .dots i.done { background: var(--green); }
+  .dots i.now { background: var(--rust); color: #fff; }
+  /* svg pieces */
+  .box { fill: #fff; stroke: var(--edge); stroke-width: 1.5; }
+  .frame { fill: var(--violet); stroke: var(--edge); stroke-width: 1.5; }
+  .obj { fill: var(--green); stroke: var(--edge); stroke-width: 1.5; }
+  .lbl { font: 700 13px var(--mono); fill: var(--ink); }
+  .val { font: 13px var(--mono); fill: var(--ink); }
+  .arrow { fill: none; stroke: var(--rust); stroke-width: 2.2; }
+  .flash { animation: flash .7s ease-out; }
+  @keyframes flash { 0% { fill: var(--rust); font-size: 17px; } 100% { fill: var(--ink); } }
+  @media (prefers-reduced-motion: reduce) { .flash { animation: none; } }
+</style>
+</head>
+<body>
+<main>
+  <div>
+    <p class="ar">‫جافا تمرّر نسخة من المرجع: تعديل الكائن يظهر للمستدعي، لكن إعادة تعيين المتغير داخل الدالة لا تظهر.‬</p>
+    <section class="panel">
+      <h1>Java is pass-by-value</h1>
+      <p class="sub">01 · Types, values and references · step through it</p>
+      <div class="stage">
+        <svg id="stage" viewBox="0 0 600 340">
+          <defs>
+            <marker id="tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+              <path d="M0,0 L10,5 L0,10 z" fill="#d0683a" />
+            </marker>
+          </defs>
+        </svg>
+      </div>
+      <pre id="code"></pre>
+    </section>
+  </div>
+  <aside class="panel">
+    <div class="step" id="count"></div>
+    <h2 id="title"></h2>
+    <div id="text"></div>
+    <div class="nav">
+      <button id="back">← Back</button>
+      <button id="next" class="go">Next →</button>
+    </div>
+    <div class="dots" id="dots"></div>
+  </aside>
+</main>
+
+<script type="module">
+// ---- the lesson is data; the engine below knows nothing about Java ----
+const CODE = [
+  'Point p = new Point(1);',
+  'move(p);',
+  '',
+  'void move(Point q) {',
+  '  q.x = 5;',
+  '  q = new Point(9);',
+  '}',
+];
+
+// fixed places on the stage; a step only says what is shown, labels and arrows
+const PIECES = {
+  main:  { kind: 'frame', x: 30,  y: 30,  w: 210, h: 110, label: 'main()' },
+  p:     { kind: 'box',   x: 50,  y: 70,  w: 170, h: 46,  label: 'p' },
+  move:  { kind: 'frame', x: 30,  y: 190, w: 210, h: 110, label: 'move(q)' },
+  q:     { kind: 'box',   x: 50,  y: 230, w: 170, h: 46,  label: 'q' },
+  a:     { kind: 'obj',   x: 380, y: 60,  w: 180, h: 66,  label: 'Point @A1' },
+  b:     { kind: 'obj',   x: 380, y: 220, w: 180, h: 66,  label: 'Point @B7' },
+};
+
+const STEPS = [
+  { line: 0, title: 'A variable holds an address',
+    text: '<code>new Point(1)</code> lands on the heap. <code>p</code> on the stack holds only its address, <b>@A1</b>.',
+    show: ['main', 'p', 'a'], vals: { p: '@A1', a: 'x = 1' }, arrows: { p: 'a' } },
+  { line: 1, title: 'The call copies the address',
+    text: 'Java copies the <i>value</i> of <code>p</code> into <code>q</code>. That value is an address, so both point at the same object.',
+    show: ['main', 'p', 'move', 'q', 'a'], vals: { p: '@A1', q: '@A1', a: 'x = 1' }, arrows: { p: 'a', q: 'a' } },
+  { line: 4, title: 'Changing the object is shared',
+    text: '<code>q.x = 5</code> follows the address and edits the one object. <code>p</code> will see <b>x = 5</b> too.',
+    show: ['main', 'p', 'move', 'q', 'a'], vals: { p: '@A1', q: '@A1', a: 'x = 5' }, arrows: { p: 'a', q: 'a' } },
+  // TODO(human): step 4 — `q = new Point(9)` (line 5). Write its object here.
+  { line: 6, title: 'Back in main: p never moved',
+    text: 'The frame is gone. <code>p</code> still holds <b>@A1</b>, which now has <b>x = 5</b>. The second Point has no owner left: garbage.',
+    show: ['main', 'p', 'a'], dim: ['b'], vals: { p: '@A1', a: 'x = 5', b: 'x = 9' }, arrows: { p: 'a' } },
+];
+
+// ---- engine ----
+const NS = 'http://www.w3.org/2000/svg';
+const el = (tag, attrs = {}, parent) => {
+  const n = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+  parent?.appendChild(n);
+  return n;
+};
+const ease = t => (t < .5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2); // ease-in-out cubic
+const lerp = (a, b, t) => a + (b - a) * t;
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const svg = document.getElementById('stage');
+
+// build every piece once; animation only changes opacity, offsets and arrow ends
+const nodes = {};
+for (const [id, p] of Object.entries(PIECES)) {
+  const g = el('g', { opacity: 0 }, svg);
+  el('rect', { class: p.kind, width: p.w, height: p.h, rx: 10 }, g);
+  el('text', { class: 'lbl', x: 12, y: p.kind === 'frame' ? 22 : 28 }, g).textContent = p.label;
+  const val = el('text', { class: 'val', x: p.kind === 'frame' ? 12 : 100, y: p.kind === 'obj' ? 50 : 28 }, g);
+  nodes[id] = { g, val, o: 0 };
+}
+const arrows = {};
+for (const v of ['p', 'q']) arrows[v] = { path: el('path', { class: 'arrow', 'marker-end': 'url(#tip)' }, svg), to: null };
+
+const anchorIn = id => ({ x: PIECES[id].x, y: PIECES[id].y + PIECES[id].h / 2 });
+const anchorOut = id => ({ x: PIECES[id].x + PIECES[id].w, y: PIECES[id].y + PIECES[id].h / 2 });
+
+function draw(from, to, t) {
+  for (const id in nodes) {
+    const o = lerp(from.o[id], to.o[id], t);
+    nodes[id].g.setAttribute('opacity', o);
+    nodes[id].g.setAttribute('transform', `translate(${PIECES[id].x},${PIECES[id].y + (1 - Math.min(o * 2, 1)) * 14})`);
+  }
+  for (const v in arrows) {
+    const a = from.arrows[v] ?? to.arrows[v], b = to.arrows[v] ?? a;
+    const vis = lerp(from.arrows[v] ? 1 : 0, to.arrows[v] ? 1 : 0, t) * lerp(from.o[v], to.o[v], t);
+    if (!a) { arrows[v].path.setAttribute('d', ''); continue; }
+    const s = anchorOut(v), e1 = anchorIn(a), e2 = anchorIn(b);
+    const e = { x: lerp(e1.x, e2.x, t), y: lerp(e1.y, e2.y, t) }; // the arrow swings to its new target
+    const mx = (s.x + e.x) / 2;
+    arrows[v].path.setAttribute('d', `M${s.x},${s.y} C${mx},${s.y} ${mx},${e.y} ${e.x - 2},${e.y}`);
+    arrows[v].path.setAttribute('opacity', vis);
+  }
+}
+
+const sceneOf = step => ({
+  o: Object.fromEntries(Object.keys(PIECES).map(id =>
+    [id, step.show.includes(id) ? 1 : step.dim?.includes(id) ? 0.3 : 0])),
+  arrows: step.arrows ?? {},
+});
+
+let index = 0, scene = sceneOf({ show: [] }), raf = 0;
+function go(i) {
+  index = Math.max(0, Math.min(STEPS.length - 1, i));
+  const step = STEPS[index], from = scene, to = sceneOf(step);
+  scene = to;
+  for (const id in nodes) {
+    const v = step.vals?.[id] ?? '';
+    if (nodes[id].val.textContent !== v) {
+      nodes[id].val.textContent = v;
+      nodes[id].val.classList.remove('flash'); void nodes[id].val.getBBox(); nodes[id].val.classList.add('flash');
+    }
+  }
+  cancelAnimationFrame(raf);
+  const start = performance.now(), dur = reduced ? 0 : 650;
+  const tick = now => {
+    const t = dur ? Math.min(1, (now - start) / dur) : 1;
+    draw(from, to, ease(t));
+    if (t < 1) raf = requestAnimationFrame(tick);
+  };
+  raf = requestAnimationFrame(tick);
+  render(step);
+}
+
+function render(step) {
+  document.getElementById('count').textContent = `STEP ${index + 1} / ${STEPS.length}`;
+  document.getElementById('title').textContent = step.title;
+  document.getElementById('text').innerHTML = step.text;
+  document.getElementById('code').innerHTML = CODE.map((l, i) =>
+    `<span class="${i === step.line ? 'on' : ''}">${l.replace(/</g, '&lt;') || ' '}</span>`).join('');
+  document.getElementById('back').disabled = index === 0;
+  document.getElementById('next').disabled = index === STEPS.length - 1;
+  document.getElementById('dots').innerHTML = STEPS.map((_, i) =>
+    `<i class="${i < index ? 'done' : i === index ? 'now' : ''}" data-i="${i}">${i + 1}</i>`).join('');
+}
+
+document.getElementById('back').onclick = () => go(index - 1);
+document.getElementById('next').onclick = () => go(index + 1);
+document.getElementById('dots').onclick = e => e.target.dataset.i && go(+e.target.dataset.i);
+addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight') go(index + 1);
+  if (e.key === 'ArrowLeft') go(index - 1);
+});
+go(0);
+</script>
+</body>
+</html>

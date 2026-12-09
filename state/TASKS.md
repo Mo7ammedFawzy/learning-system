@@ -12,6 +12,7 @@ postings each task answers.
 |---|---|---|
 | **Library Management System** | `C:/Projects/personal/library-management-system` | **Main target.** Spring Boot API + Vue admin today (SQL Server, JWT). Gets Docker, PostgreSQL, tests, CI, the React rewrite and the cloud deploy |
 | eCommerce | `C:/Projects/personal/eCommerce/backend/node` | Practice for the node track: Express 5 + TypeScript + Mongoose + JWT |
+| Expense Splitter | `C:/Projects/personal/practice/ExpenseSplitter` | Capstone over the finished and scratched java topics (JPA, Flyway, streams, transactions, N+1, tests). SQL Server and PostgreSQL profiles. github.com/Mo7ammedFawzy/expense-splitter. Phase 1 started 2026-12-09: skeleton pushed; next the profile split and `V1__init.sql` |
 | Portfolio | `C:/Projects/personal/portfolio` | Vue + Vite on Vercel. First, smallest CI and tests; shows the new skills last |
 
 ---

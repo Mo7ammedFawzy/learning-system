@@ -100,6 +100,8 @@ Each lesson's warm-up re-tests one entry; two holds in a row closes it.
   asking what an object built through an inherited parent constructor would look like. Held: 0/2
   Quiz (2026-11-10): repeated ("special methods, they cannot be overridden"). Same quiz: predicted
   the `Child() {}` compile error and the `super(id)` fix, but never named the hidden `super()`.
+  Quiz (2026-12-07): not held. "Special methods, cannot be inherited", a restatement with no reason.
+  Progress on the other half: named the default constructor's hidden empty `super()` unaided.
 - **"A constructor returns the new instance". 04c drill.** A constructor returns nothing, not even
   `void`. It runs on an object `new` already allocated, and `new` returns the reference. This was
   drawn in step 1. It also answered part two of the question instead of part one (see the
@@ -146,6 +148,16 @@ Each lesson's warm-up re-tests one entry; two holds in a row closes it.
   than the binding, but got the instance version right this time. 06a drill: said "declared type
   `A`" unaided, then on the probe said the choice is made "at runtime, I think" and still did not
   produce the word "hiding". Re-test: ask *when* the choice is made. Held: 0/2
+- **"The declared type picks the body"** (05a, review 2026-11-30). `Printer p = new ColorPrinter(); p.print("hi")`:
+  chose the signature `print(Object)` correctly, then stopped and ran `Printer`'s body. The declared
+  type picks only the signature; the JVM runs the object's override of it. Re-test: parent overload plus an
+  overridden child version, asked as two steps (signature, then body). Held: 0/2
+  Re-test (review 2026-12-02): not held. Picked `print(String)` for an argument declared `Object`, then
+  said `ColorPrinter`'s body runs, though `ColorPrinter` has no `print(String)`. See the next entry.
+- **"The argument's runtime type picks the overload"** (05a, review 2026-12-02). `Object msg = "hi";
+  p.print(msg)` answered `print(String)`. Overloads are chosen at compile time from the declared types
+  of the receiver and of each argument; the object inside `msg` is never consulted. Re-test: same
+  call with `String msg`, then with `Object msg`, asked what changes. Held: 0/2
 - **`equals(Object)` that casts without a type check. 05a step 3** (05a, 2026-10-02). Wrote
   `Tag tag = (Tag) obj;` then a null check, so `new Tag("java").equals("java")` throws
   `ClassCastException` where the contract wants `false`. Also left `@Override` off `equals` while
@@ -154,6 +166,14 @@ Each lesson's warm-up re-tests one entry; two holds in a row closes it.
 - **`@Override` read as a marker for the reader. 05a step 2.** It is a compiler check: no overridden
   method, no compile. Closed on the re-test (said adding it to a static method is a compile error).
 
+- **"Field initialisers run before the parent constructor"** (05b, review 2026-12-01). `Account()` calls
+  `describe()`, overridden in `Admin` to print `role`: traced the constructor chain and the override
+  correctly, then printed `admin`. It is `null`: a subclass's field initialisers run only after `super()`
+  returns. Re-test: same shape with an `int` field, asked for the value during and after construction. Held: 0/2
+- **"Objects are passed by reference"** (01, review 2026-12-02; closed 2026-09-06, back). Traced
+  `change(sb, n)` correctly (append seen, reassignment not) and called the copy "a copy of the
+  reference", then named it "pass-by-reference for objects". Java is only pass-by-value; for an
+  object the value is the reference. Re-test flat: "Is Java pass-by-reference for objects?" Held: 0/2
 - **Overload resolution read as declaration order** (05b, 2026-10-03). Three misses: `f(5)` with
   `f(Integer)` and `f(int...)` answered "varargs, closest type"; `g(7)` right but because "an `int`
   is an object"; in the drill `log("x", "y")` answered varargs, then "two" once the declarations
@@ -190,6 +210,9 @@ Each lesson's warm-up re-tests one entry; two holds in a row closes it.
   *before* it links the node. Held: 0/2
   Quiz (2026-11-09): repeated. "O(1), worst case maybe O(log n)" for `add(500_000, x)`; the
   `ArrayList` half (O(n), shift) was right.
+  Quiz (2026-12-07): not held, but moved. Named the walk unaided, then called both the walk and the
+  `ArrayList` shift O(log n). Also said a `LinkedList` gets slower near the end; it keeps a tail
+  pointer, so the middle is the slowest position. Re-test: "n/2 steps: what Big O?"
 - **Gives "slower" where a Big O is asked** (08a, 2026-10-07). Constant `hashCode`: said all keys
   share one bucket and it gets slower, no complexity. It is O(log n) once the bucket treeifies
   (O(n) before Java 8, or under 8 entries). Same family as the count entry above. Re-test: demand
@@ -206,7 +229,7 @@ Each lesson's warm-up re-tests one entry; two holds in a row closes it.
   `Hashtable` does on every method call that `HashMap` does not, answered storage and Big O again.
   The difference is that every `Hashtable` method is `synchronized` (and it takes no `null`); the
   average cost is the same O(1). Same family as the adjacent-question entry. Re-test flat: "why is
-  `Hashtable` slower than `HashMap`?" Held: 0/2
+  `Hashtable` slower than `HashMap`?" Held: 1/2 (review 2026-12-02: "methods are synchronized", unaided; no `null`)
 - **Treeification given to `Hashtable`** (08b, 2026-10-12, step 2). Said `HashMap` is O(n) and
   `Hashtable` O(log n) under a constant `hashCode`. Only `HashMap` turns a long bucket into a tree.
   Closed on the re-test and stated unaided in the drill.
@@ -236,7 +259,14 @@ Each lesson's warm-up re-tests one entry; two holds in a row closes it.
   the step-3 code, so the gap is naming, which is what the interviewer hears. `Comparable` →
   `compareTo(T other)`, one argument, because `this` is the other side. `Comparator` →
   `compare(T a, T b)`, two, because it is neither object. Re-test flat: "a `TreeSet` with a
-  comparator: which method does it call, on which object?" Held: 0/2
+  comparator: which method does it call, on which object?" Held: 1/2 (quiz 2026-12-07: both names
+  and argument counts right, unaided)
+- **"`List.sort` returns a new list and leaves the original alone"** (09a, quiz 2026-12-07).
+  `books.sort(comparingInt(Book::pages))` was read as returning a sorted copy, so `books.get(0)`
+  answered `Algo` (title order). `List.sort` and `Collections.sort` return `void` and sort in place;
+  only `stream().sorted()` builds a new sequence. Also called `Comparable` an abstract class; it is an
+  interface in `java.lang`. Re-test: `list.sort(...)` vs `list.stream().sorted(...).toList()`, then
+  print `list`. Held: 0/2
 - **"A lambda copies a field's value too"** (10a drill, 2026-10-19). Said reading a field is fine
   because "the lambda takes its value". It is the opposite: the lambda captures `this` and reads the
   field live on every run, so it sees later changes. Only locals are copied, because they live in the

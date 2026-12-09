@@ -126,6 +126,7 @@ Fast batch pass only (`/scratch`): seen once, quizzed once, not practised. Still
   **Scratch walks curriculum row order instead** (asked for on 2026-10-27): it is for learning a
   track fast and easily for day-to-day work, not for the PDFs.
 
+- **A verdict ends the message in a review or quiz.** Next question only once the learner approves it (2026-11-30). **The solution after a verdict is in Egyptian Arabic** (asked for on 2026-12-07): what was right, what was wrong and *Passes*, under the line rules above (terms and code stay English). The question itself stays English, as an interviewer asks it.
 - **Keep lessons to 20–30 minutes.** Requested on 2026-09-16: five steps, no mandatory real-world
   task, no formal code-review step, and no drilling one detail past two rounds. If a concept will
   not fit, split it into two lessons rather than overrunning.
