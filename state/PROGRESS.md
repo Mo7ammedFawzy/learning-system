@@ -79,6 +79,8 @@ Fast batch pass only (`/scratch`): seen once, quizzed once, not practised. Still
 | 23 | IoC and DI — container, `BeanFactory` vs `ApplicationContext` | 2026-11-23 | — |
 | 24 | Beans — declaration, scopes, lifecycle, stateful singleton trap | 2026-11-23 | — |
 | 25 | Injection styles — constructor wins, `@Qualifier`, `@Primary`, `@Inject`, cycles | 2026-11-23 | — |
+| 30 | Spring Boot auto-configuration — `@SpringBootApplication` unpacked, `@ConditionalOnClass`/`OnMissingBean`, `--debug` report, scan-package trap | 2026-12-28 | — |
+| 31 | REST controllers — binding annotations, `ResponseEntity` and `201`, DTOs not entities | 2026-12-28 | — |
 
 ## Notes to self
 
@@ -96,8 +98,7 @@ Fast batch pass only (`/scratch`): seen once, quizzed once, not practised. Still
 
   **Nothing technical is ever spelled in Arabic letters** (asked for on 2026-10-28, widened to concept words on 2026-11-01). A concept or term (immutable object, constructor, final, reference, list, bean, proxy) and any code (`isPresent()`, `orElse`, `List<Integer>`, `@Mock`) are written in English, inline in the Arabic line, with `الـ` in front where Arabic needs it: "الـ immutable object", not "الأوبجكت الإيموتابل"; "الـ constructor", not "الكونستركتور". Only the glue words are Arabic. The English half is where the exact terms live — the Arabic is the memory hook, not the source of truth.
 
-- **Scratch is information only: no quiz.** Asked for on 2026-10-10, after two batches where the
-  quiz came back mostly "I don't know": "just tell me the info in a good way". The goal is to get
+- **Scratch is information only: no quiz.** Asked for on 2026-10-10, after two batches where the quiz came back mostly "I don't know": "just tell me the info in a good way". The goal is to get
   productive on a real React project quickly. Teach the batch, write the cheat sheet, and stop. Record
   the rows under Scratched, with `—` in the Quiz column, only once the learner says they finished
   reading it (asked for on 2026-10-26). Questions belong to `/learn`.
@@ -127,8 +128,7 @@ Fast batch pass only (`/scratch`): seen once, quizzed once, not practised. Still
   track fast and easily for day-to-day work, not for the PDFs.
 
 - **A verdict ends the message in a review or quiz.** Next question only once the learner approves it (2026-11-30). **The solution after a verdict is in Egyptian Arabic** (asked for on 2026-12-07): what was right, what was wrong and *Passes*, under the line rules above (terms and code stay English). The question itself stays English, as an interviewer asks it.
-- **Keep lessons to 20–30 minutes.** Requested on 2026-09-16: five steps, no mandatory real-world
-  task, no formal code-review step, and no drilling one detail past two rounds. If a concept will
+- **Keep lessons to 20–30 minutes.** Requested on 2026-09-16: five steps, no mandatory real-world task, no formal code-review step, and no drilling one detail past two rounds. If a concept will
   not fit, split it into two lessons rather than overrunning.
 
 - **The real-world detour is the exception, not the routine.** Take it only when it clears the bar

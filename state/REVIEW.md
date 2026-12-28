@@ -47,3 +47,5 @@ shaky topics first, then ok, then scratched batches, oldest first.
 | 23 | java | 2026-11-24 | 1 | 2026-11-23 |
 | 24 | java | 2026-11-24 | 1 | 2026-11-23 |
 | 25 | java | 2026-11-24 | 1 | 2026-11-23 |
+| 30 | java | 2026-12-29 | 1 | 2026-12-28 |
+| 31 | java | 2026-12-29 | 1 | 2026-12-28 |
