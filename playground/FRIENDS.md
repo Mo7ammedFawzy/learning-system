@@ -110,6 +110,33 @@ class Child extends Parent { }
 
   ‫أول سطر في أي constructor بيبقى إيه لو إحنا ماكتبناش حاجة؟‬
 
+## 07 — Generics and erasure
+
+```text
+Java generics: does this class compile? Why?
+
+class Printer {
+    void print(List<String> xs) {}
+    void print(List<Integer> xs) {}
+}
+```
+
+- **Listen for**
+
+  ‫"أيوه، دي overloading عادي لأن النوعين مختلفين."‬
+
+- **Passes**
+
+  ‫لا: الـ erasure بيمسح النوع، فالاتنين بيبقوا print(List) وده name clash وقت الـ compile.‬
+
+- **If they get it**
+
+  ‫ينفع نعمل add(1) على List<? extends Number>؟ لا: الـ compiler مايعرفش النوع الحقيقي جواها، فالـ extends للقراية بس.‬
+
+- **If they're stuck**
+
+  ‫وقت التشغيل، الـ List<String> بتبقى شكلها إيه؟‬
+
 ## 09a — Comparable vs Comparator
 
 ```text
@@ -137,6 +164,144 @@ System.out.println(s);
 - **If they're stuck**
 
   ‫الـ comparator هيرجع كام لما يقارن pea بـ fig؟‬
+
+## 10 — Streams
+
+```text
+Java streams: what does this print? Why?
+
+List<String> seen = new ArrayList<>();
+Stream<String> s = Stream.of("a", "b", "c")
+        .peek(seen::add)
+        .filter(x -> !x.equals("b"));
+System.out.println(seen.size());
+```
+
+- **Listen for**
+
+  ‫"3، لأن الـ peek عدّى على الـ 3 عناصر."‬
+
+- **Passes**
+
+  ‫صفر: مفيش terminal operation، فالـ pipeline متوصف بس ومفيش عنصر اتسحب.‬
+
+- **If they get it**
+
+  ‫لو زودنا findFirst() في الآخر؟ هيطبع 1: العناصر بتعدي واحد واحد، والـ a عدّت الـ filter فالـ findFirst وقف على طول.‬
+
+- **If they're stuck**
+
+  ‫مين في الـ stream ده اللي بيبدأ الشغل فعلاً؟‬
+
+## 11 — Optional
+
+```text
+Java Optional: how many times does "DB hit" print? Why?
+
+static String load() { System.out.println("DB hit"); return "db"; }
+
+String a = Optional.of("cached").orElse(load());
+String b = Optional.of("cached").orElseGet(() -> load());
+```
+
+- **Listen for**
+
+  ‫"ولا مرة، لأن فيه قيمة في الاتنين."‬
+
+- **Passes**
+
+  ‫مرة واحدة: الـ argument بتاع orElse بيتحسب قبل الـ call دايماً، والـ orElseGet بياخد lambda بتتنفذ بس لو فاضي.‬
+
+- **If they get it**
+
+  ‫ينفع Optional يبقى field في الـ class؟ لا: هو معمول return type بس، والـ field يفضل nullable عادي.‬
+
+- **If they're stuck**
+
+  ‫جافا بتحسب الـ arguments بتاعة أي method امتى؟‬
+
+## 12 — Exceptions
+
+```text
+Java exceptions: does this compile? Why?
+
+try {
+    Files.readString(Path.of("x.txt"));
+} catch (Exception e) {
+    System.out.println("general");
+} catch (IOException e) {
+    System.out.println("io");
+}
+```
+
+- **Listen for**
+
+  ‫"أيوه، وهيطبع general لو الملف مش موجود."‬
+
+- **Passes**
+
+  ‫لا: الـ Exception بيمسك الـ IOException قبله، فالـ catch التاني unreachable والـ compiler بيرفضه. الأضيق ييجي الأول.‬
+
+- **If they get it**
+
+  ‫لو بدلنا الترتيب والملف مش موجود، هيطبع إيه؟ io، لأن NoSuchFileException نوع من IOException.‬
+
+- **If they're stuck**
+
+  ‫هل IOException نوع من Exception؟ يبقى مين هيمسكها الأول؟‬
+
+## 14 — Immutability
+
+```text
+Java immutability: what does this print? Why?
+
+List<String> src = new ArrayList<>(List.of("a"));
+List<String> view = Collections.unmodifiableList(src);
+src.add("b");
+System.out.println(view.size());
+```
+
+- **Listen for**
+
+  ‫"1، لأن الـ view بقت unmodifiable."‬
+
+- **Passes**
+
+  ‫2: الـ unmodifiableList بتعمل view على نفس الـ list مش copy، فاللي معاه الأصل لسه بيغيّرها.‬
+
+- **If they get it**
+
+  ‫لو استخدمنا List.copyOf(src) بدلها؟ هيطبع 1، لأنها copy حقيقية مش view.‬
+
+- **If they're stuck**
+
+  ‫الـ view دي بتشاور على list جديدة ولا على نفس الـ src؟‬
+
+## 17 — SQL indexes
+
+```text
+SQL indexes: can this query seek on the index, or does it scan? Why?
+
+CREATE INDEX ix_orders_created ON orders(created_at);
+
+SELECT * FROM orders WHERE YEAR(created_at) = 2026;
+```
+
+- **Listen for**
+
+  ‫"seek، لأن فيه index على الـ column."‬
+
+- **Passes**
+
+  ‫scan: الـ function على الـ column بتخلي الـ index مايتستخدمش للـ seek. الحل range على created_at نفسه.‬
+
+- **If they get it**
+
+  ‫لو الـ index كان (customer_id, created_at) والـ WHERE على created_at بس؟ برضه مفيش seek، لأننا سبنا أول column.‬
+
+- **If they're stuck**
+
+  ‫الـ index مترتب على created_at ولا على YEAR(created_at)؟‬
 
 ## 45 — SQL window functions
 

@@ -120,6 +120,8 @@ Each lesson's warm-up re-tests one entry; two holds in a row closes it.
   ownership (the part is created and held by the whole, nothing outside references it), aggregation
   is a weaker has-a where the part is shared or outlives the whole. Re-test flat: "which of the two
   is the stronger one, and why?". Held: 0/2
+  Quiz (2026-12-22): direction right this time ("composition is own"), but no reason (lifetime,
+  who creates the part, who else holds it) and neither class in the snippet was named.
 - **Inheritance: is-a is not enough. Two rounds, capped in 04b step 2.** Gave only "use it when
   is-a holds", then "I don't know" for the second condition. `CountingSet extends HashSet` is a
   valid is-a and still counts double. The missing condition is that the parent is **designed and
