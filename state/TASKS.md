@@ -39,21 +39,21 @@ postings each task answers.
 
 ## Mini shop — practice capstone
 
-One feature per level, switched on only when its topics are done. The three shared settings
-(`ddl-auto=validate`, `open-in-view=false`, `spring.flyway.locations`) stay commented out until
-their level. Each level also touches a shaky topic from `state/PROGRESS.md` on purpose.
+One feature per level, switched on only when its topics are done. A dependency or setting arrives
+with the level that uses it, never before: Flyway at X04, Validation at X06, `open-in-view=false` at X07, the
+PostgreSQL driver at X09. Each level also touches a shaky topic from `state/PROGRESS.md` on purpose.
 
 | ID | Task | Needs | Done when | CV line | Done |
 |---|---|---|---|---|---|
 | X01 | Connect and start | — | The app starts on SQL Server, Hikari and Tomcat up; the password comes from `DB_PASSWORD` in the run configuration, never the repo | — | [ ] |
 | X02 | First entity and REST endpoint | 30, 31 | `Product` entity (id, name, `BigDecimal` price) + `JpaRepository` + controller with constructor injection; `POST /products` and `GET /products/{id}` take and return records, never the entity; `ddl-auto=update` for now; the row shows in SSMS | — | [ ] |
 | X03 | Orders and the entity `equals` trap | 18, 03a | `Order` (mapped to table `orders`: `order` is a reserved word) and `OrderItem` with a quantity and lazy `@ManyToOne`s to its order and its product, one product at most once per order; `equals`/`hashCode` written by hand and safe for an entity whose id is null before persist | — | [ ] |
-| X04 | Flyway owns the schema | 48 | Tables dropped and rebuilt from `db/migration/sqlserver/V1__init.sql`; `ddl-auto=validate` switched on; the app starts against a fresh database | Schema migrations with Flyway | [ ] |
+| X04 | Flyway owns the schema | 48 | Flyway starter and `flyway-sqlserver` added to the `pom.xml`; tables dropped and rebuilt from `db/migration/sqlserver/V1__init.sql`; `ddl-auto=validate` switched on; the app starts against a fresh database | Schema migrations with Flyway | [ ] |
 | X05 | Placing an order, totals and best sellers | 10, 09a, 21 | Product `stock` added by `V2__…sql`; `POST /orders` saves the order and its items and decrements stock in one `@Transactional` service method, and nothing is saved when any product is short; order total from a stream over `BigDecimal` (price × quantity); best sellers from `groupingBy` summing quantity, sorted with a `Comparator` chain (quantity descending, then name) | — | [ ] |
-| X06 | Error contract and validation | 32, 12 | `@ControllerAdvice` turns not-found into 404 and bad input into 400 with one JSON shape; `@Valid` on request records; no stack trace in any response | — | [ ] |
+| X06 | Error contract and validation | 32, 12 | Validation starter added; `@ControllerAdvice` turns not-found into 404 and bad input into 400 with one JSON shape; `@Valid` on request records; no stack trace in any response | — | [ ] |
 | X07 | Find and fix the N+1 | 19, 22 | `open-in-view=false` switched on; `GET /orders/{id}` with its items and their products shows N+1 in the SQL log, then one query after a fetch join or entity graph | Diagnosed and fixed N+1 queries in JPA | [ ] |
 | X08 | Tests on the order logic | 15 | JUnit 5 unit tests on totals (one item, several items, `BigDecimal` scale) and best-seller order (ties broken by name), and one `@DataJpaTest`; `mvnw test` green | — | [ ] |
-| X09 | Two databases | 26, 47 | `sqlserver` and `postgres` profiles; `spring.flyway.locations=classpath:db/migration/{vendor}` switched on; a `postgresql/V1__init.sql`; the app and tests pass on both | Databases: SQL Server, PostgreSQL | [ ] |
+| X09 | Two databases | 26, 47 | PostgreSQL driver and `flyway-database-postgresql` added; `sqlserver` and `postgres` profiles; `spring.flyway.locations=classpath:db/migration/{vendor}` switched on; a `postgresql/V1__init.sql`; the app and tests pass on both | Databases: SQL Server, PostgreSQL | [ ] |
 
 ## eCommerce — Node API
 
