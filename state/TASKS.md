@@ -12,7 +12,7 @@ postings each task answers.
 |---|---|---|
 | **Library Management System** | `C:/Projects/personal/library-management-system` | **Main target.** Spring Boot API + Vue admin today (SQL Server, JWT). Gets Docker, PostgreSQL, tests, CI, the React rewrite and the cloud deploy |
 | eCommerce | `C:/Projects/personal/eCommerce/backend/node` | Practice for the node track: Express 5 + TypeScript + Mongoose + JWT |
-| Mini shop | `C:/Projects/personal/practice/ExpenseSplitter` | Capstone over the finished and scratched java topics (JPA, Flyway, streams, transactions, N+1, tests). SQL Server and PostgreSQL profiles. Products, orders and order items; replaced the Expense Splitter domain on 2026-12-29 (too abstract), same skeleton, folder and repo (github.com/Mo7ammedFawzy/expense-splitter) not renamed yet. Built level by level, one task each (X01–X09 below), the learner writing every line |
+| Mini shop | `C:/Projects/personal/practice/mini-shop` | Capstone over the finished and scratched java topics (JPA, Flyway, streams, transactions, N+1, tests). SQL Server and PostgreSQL profiles. Products, orders and order items. Restarted from scratch on 2026-12-29, replacing the Expense Splitter (too abstract), so X01 is open again. Built level by level, one task each (X01–X09 below), the learner writing every line |
 | Portfolio | `C:/Projects/personal/portfolio` | Vue + Vite on Vercel. First, smallest CI and tests; shows the new skills last |
 
 ---
@@ -45,7 +45,7 @@ their level. Each level also touches a shaky topic from `state/PROGRESS.md` on p
 
 | ID | Task | Needs | Done when | CV line | Done |
 |---|---|---|---|---|---|
-| X01 | Connect and start | — | The app starts on SQL Server, Hikari and Tomcat up; the password comes from `DB_PASSWORD` in the run configuration, never the repo | — | [x] 2026-12-09 |
+| X01 | Connect and start | — | The app starts on SQL Server, Hikari and Tomcat up; the password comes from `DB_PASSWORD` in the run configuration, never the repo | — | [ ] |
 | X02 | First entity and REST endpoint | 30, 31 | `Product` entity (id, name, `BigDecimal` price) + `JpaRepository` + controller with constructor injection; `POST /products` and `GET /products/{id}` take and return records, never the entity; `ddl-auto=update` for now; the row shows in SSMS | — | [ ] |
 | X03 | Orders and the entity `equals` trap | 18, 03a | `Order` (mapped to table `orders`: `order` is a reserved word) and `OrderItem` with a quantity and lazy `@ManyToOne`s to its order and its product, one product at most once per order; `equals`/`hashCode` written by hand and safe for an entity whose id is null before persist | — | [ ] |
 | X04 | Flyway owns the schema | 48 | Tables dropped and rebuilt from `db/migration/sqlserver/V1__init.sql`; `ddl-auto=validate` switched on; the app starts against a fresh database | Schema migrations with Flyway | [ ] |
