@@ -12,7 +12,7 @@ postings each task answers.
 |---|---|---|
 | **Library Management System** | `C:/Projects/personal/library-management-system` | **Main target.** Spring Boot API + Vue admin today (SQL Server, JWT). Gets Docker, PostgreSQL, tests, CI, the React rewrite and the cloud deploy |
 | eCommerce | `C:/Projects/personal/eCommerce/backend/node` | Practice for the node track: Express 5 + TypeScript + Mongoose + JWT |
-| Mini shop | `C:/Projects/personal/practice/minishop` | Capstone over the finished and scratched java topics (JPA, Flyway, streams, transactions, N+1, tests). SQL Server and PostgreSQL profiles. Products, orders and order items. Restarted from scratch on 2026-12-29, replacing the Expense Splitter (too abstract), so X01 is open again. Built level by level, one task each (X01–X09 below), the learner writing every line |
+| Mini shop | `projects/minishop` (in this repo) | Capstone over the finished and scratched java topics (JPA, Flyway, streams, transactions, N+1, tests). SQL Server and PostgreSQL profiles. Products, orders and order items. Restarted from scratch on 2026-12-29, replacing the Expense Splitter (too abstract), so X01 is open again. Built level by level, one task each (X01–X09 below), the learner writing every line |
 | Portfolio | `C:/Projects/personal/portfolio` | Vue + Vite on Vercel. First, smallest CI and tests; shows the new skills last |
 
 ---
